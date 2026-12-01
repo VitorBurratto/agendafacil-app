@@ -24,6 +24,9 @@ jobs:
 
       - run: ./gradlew ktlintCheck detekt
 
+      # Os testes de interface do desktop precisam de OpenGL e fontes no Linux
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libfontconfig1
+
       - run: ./gradlew allTests
 
       - run: ./gradlew assembleDebug
