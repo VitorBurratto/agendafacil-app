@@ -63,6 +63,20 @@ atendimento e o uso sem internet ficam mais simples num app).
 **Descartado:** Firebase e Supabase (só fariam sentido com vários aparelhos ao mesmo tempo, o que
 está fora do MVP) e API de Web II (não curso essa disciplina).
 
+### 5.1 Atualização na Sprint 2: local com uma API pública
+
+A escolha continua sendo "dados no aparelho" (opção *Local com APIs públicas* do `STACK.md`):
+
+- **Atendimentos:** ficam só no celular, guardados com o DataStore. Nenhum dado de paciente sai do aparelho.
+- **Feriados nacionais:** vêm da [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais)
+  (`GET /api/feriados/v1/{ano}`), com o Ktor Client. A recepção vê na agenda quando o dia é feriado.
+  É gratuita, não pede chave e só recebe o ano, sem nenhum dado da clínica.
+- Sem internet, o app usa a última lista de feriados guardada e avisa que ela pode estar desatualizada.
+
+**Descartado:** Supabase e Firebase (mandariam os dados dos pacientes para fora, o mesmo motivo
+da seção 5), um servidor próprio (o APK da release não funcionaria para quem for testar) e um JSON
+fixo no repositório (seria dado inventado, não dado real).
+
 ## 6. Equipe
 
 | Nome | Matrícula | Papel |
