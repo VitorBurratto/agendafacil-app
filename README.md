@@ -9,7 +9,7 @@ Feito em Kotlin Multiplatform com Compose, para Android e desktop.
 |---|---|
 | Vítor Augusto Burratto Dias | 20240062444 |
 
-- **Vídeo Sprint 2 (entrega final):** *link aqui*
+- **Vídeo Sprint 2 (entrega final):** https://youtu.be/87buAKy-9Yk
 - **APK de debug:** [Releases](https://github.com/VitorBurratto/agendafacil-app/releases/latest)
 - [Proposta](docs/proposta.md) · [Arquitetura](docs/arquitetura.md) · [Uso de IA](docs/uso-de-ia.md)
 
@@ -98,4 +98,4 @@ adb shell am start -a android.intent.action.VIEW -d "agendafacil://atendimento/2
 - [x] Dados do usuário sobrevivem ao fechamento do app
 - [x] ≥5 testes de interface e ≥5 testes de ViewModel com Turbine, verdes no CI
 - [x] docs/arquitetura.md, README e APK de debug numa release
-- [ ] Vídeo 5 min
+- [x] Vídeo 5 min
