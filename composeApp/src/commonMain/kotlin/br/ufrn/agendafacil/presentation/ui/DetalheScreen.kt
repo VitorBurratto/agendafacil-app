@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.ui
+package br.ufrn.agendafacil.presentation.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.ufrn.agendafacil.agendaInicial
-import br.ufrn.agendafacil.model.Atendimento
+import br.ufrn.agendafacil.data.atendimentosDeExemplo
+import br.ufrn.agendafacil.domain.Atendimento
 
 @Composable
 fun DetalheScreen(
@@ -46,7 +46,7 @@ fun DetalheScreen(
 @Preview
 @Composable
 fun DetalhePreview() {
-    AgendaTheme { DetalheScreen(agendaInicial.buscar(1), onBack = {}) }
+    AgendaTheme { DetalheScreen(atendimentosDeExemplo.first(), onBack = {}) }
 }
 
 @Preview

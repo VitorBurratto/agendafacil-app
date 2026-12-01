@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.model
+package br.ufrn.agendafacil.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

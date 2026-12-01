@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.ui
+package br.ufrn.agendafacil.presentation.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,59 +20,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.ufrn.agendafacil.model.Agenda
-import br.ufrn.agendafacil.model.Data
-import br.ufrn.agendafacil.model.Validador
+import br.ufrn.agendafacil.presentation.FormMarcar
+import br.ufrn.agendafacil.presentation.MarcarEstado
 
-data class FormMarcar(
-    val paciente: String = "",
-    val profissional: String = "",
-    val data: String = "",
-    val hora: String = "",
-    val duracao: String = "30",
-)
-
-data class ErrosForm(
-    val paciente: String?,
-    val profissional: String?,
-    val data: String?,
-    val hora: String?,
-    val duracao: String?,
-) {
-    val isValido: Boolean get() = listOf(paciente, profissional, data, hora, duracao).all { it == null }
-}
-
-fun validar(form: FormMarcar): ErrosForm {
-    val hora = form.hora.trim().toIntOrNull()
-    val duracao = form.duracao.trim().toIntOrNull()
-    return ErrosForm(
-        paciente = Validador.erroTexto(form.paciente, "Paciente"),
-        profissional = Validador.erroTexto(form.profissional, "Profissional"),
-        data = Validador.erroData(form.data),
-        hora = if (hora == null) "Digite a hora" else Validador.erroHora(hora, duracao ?: 0),
-        duracao = if (duracao == null) "Digite a duração" else Validador.erroDuracao(duracao),
-    )
-}
-
-fun salvar(agenda: Agenda, form: FormMarcar): Agenda = agenda.marcar(
-    paciente = form.paciente,
-    profissional = form.profissional,
-    data = Data.parse(form.data) ?: error("Data inválida"),
-    hora = form.hora.trim().toInt(),
-    duracao = form.duracao.trim().toInt(),
-)
-
+/** Só mostra o erro de um campo depois que a pessoa começou a preenchê-lo. */
 private fun mostrar(valor: String, erro: String?) = if (valor.isBlank()) null else erro
 
 @Composable
-fun MarcarScreen(
-    form: FormMarcar,
-    onChange: (FormMarcar) -> Unit,
-    erro: String?,
-    onSave: () -> Unit,
-    onBack: () -> Unit,
-) {
-    val erros = validar(form)
+fun MarcarScreen(estado: MarcarEstado, onChange: (FormMarcar) -> Unit, onSave: () -> Unit, onBack: () -> Unit) {
+    val form = estado.form
+    val erros = estado.erros
     Scaffold(topBar = { TopBar("Marcar atendimento", onBack) }) { padding ->
         Column(
             modifier = Modifier
@@ -119,9 +76,9 @@ fun MarcarScreen(
                 "15 a 120",
             )
 
-            if (erro != null) {
+            if (estado.erroSalvar != null) {
                 Text(
-                    erro,
+                    estado.erroSalvar,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
@@ -139,7 +96,7 @@ fun MarcarScreen(
 @Preview
 @Composable
 fun MarcarPreview() {
-    AgendaTheme { MarcarScreen(FormMarcar(), {}, null, {}, {}) }
+    AgendaTheme { MarcarScreen(MarcarEstado(FormMarcar()), {}, {}, {}) }
 }
 
 @Preview
@@ -147,9 +104,11 @@ fun MarcarPreview() {
 fun MarcarComErroPreview() {
     AgendaTheme {
         MarcarScreen(
-            FormMarcar("Ananda Ribeiro", "Dra. Camila Duarte", "2026-02-30", "19", "20"),
+            MarcarEstado(
+                FormMarcar("Ananda Ribeiro", "Dra. Camila Duarte", "2026-02-30", "19", "20"),
+                erroSalvar = "Dra. Camila Duarte já tem atendimento em 18/11/2026 às 9h",
+            ),
             {},
-            "Dra. Camila Duarte já tem atendimento em 18/11/2026 às 9h",
             {},
             {},
         )

@@ -9,7 +9,7 @@ kotlin {
     jvm()
 
     androidLibrary {
-        namespace = "br.ufrn.agendafacil.model"
+        namespace = "br.ufrn.agendafacil.domain"
         compileSdk = 37
         minSdk = 24
     }

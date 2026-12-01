@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.ui
+package br.ufrn.agendafacil.presentation.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

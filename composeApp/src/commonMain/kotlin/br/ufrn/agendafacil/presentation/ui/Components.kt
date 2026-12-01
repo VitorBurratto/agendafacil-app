@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.ui
+package br.ufrn.agendafacil.presentation.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,8 +27,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import br.ufrn.agendafacil.model.Atendimento
-import br.ufrn.agendafacil.model.Data
+import br.ufrn.agendafacil.domain.Atendimento
+import br.ufrn.agendafacil.domain.Data
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

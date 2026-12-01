@@ -5,29 +5,28 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.window.core.layout.WindowSizeClass
-import br.ufrn.agendafacil.model.Agenda
-import br.ufrn.agendafacil.model.Atendimento
-import br.ufrn.agendafacil.model.Data
-import br.ufrn.agendafacil.model.HorarioOcupadoException
-import br.ufrn.agendafacil.ui.AgendaDetalheScreen
-import br.ufrn.agendafacil.ui.AgendaScreen
-import br.ufrn.agendafacil.ui.AgendaTheme
-import br.ufrn.agendafacil.ui.DetalheScreen
-import br.ufrn.agendafacil.ui.FormMarcar
-import br.ufrn.agendafacil.ui.MarcarScreen
-import br.ufrn.agendafacil.ui.salvar
+import br.ufrn.agendafacil.domain.AtendimentosRepository
+import br.ufrn.agendafacil.domain.Data
+import br.ufrn.agendafacil.domain.FeriadosRepository
+import br.ufrn.agendafacil.presentation.AgendaViewModel
+import br.ufrn.agendafacil.presentation.MarcarViewModel
+import br.ufrn.agendafacil.presentation.ui.AgendaDetalheScreen
+import br.ufrn.agendafacil.presentation.ui.AgendaScreen
+import br.ufrn.agendafacil.presentation.ui.AgendaTheme
+import br.ufrn.agendafacil.presentation.ui.Carregando
+import br.ufrn.agendafacil.presentation.ui.DetalheScreen
+import br.ufrn.agendafacil.presentation.ui.MarcarScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -41,80 +40,75 @@ object Marcar
 
 val diaInicial = Data(2026, 11, 18)
 
-val agendaInicial = Agenda(
-    listOf(
-        Atendimento(1, "Ananda Ribeiro", "Dra. Camila Duarte", Data(2026, 11, 18), 9, 30),
-        Atendimento(2, "Vítor Almeida", "Dra. Camila Duarte", Data(2026, 11, 18), 10, 60),
-        Atendimento(3, "Juliana Pereira", "Dr. Paulo Mendes", Data(2026, 11, 18), 14, 60),
-        Atendimento(4, "Rafael Gomes", "Dr. Paulo Mendes", Data(2026, 11, 18), 16, 45),
-        Atendimento(5, "Mariana Lopes", "Dra. Camila Duarte", Data(2026, 11, 19), 8, 30),
-    ),
-)
-
 @Composable
-fun App() {
+fun App(container: AppContainer) {
     AgendaTheme {
         Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
             val tamanho = currentWindowAdaptiveInfo().windowSizeClass
-            AppContent(isLargo = tamanho.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND))
+            AppContent(
+                atendimentos = container.atendimentos,
+                feriados = container.feriados,
+                isLargo = tamanho.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND),
+            )
         }
     }
 }
 
+/**
+ * Só navegação: o estado de cada tela fica no seu ViewModel, que recebe os repositórios por parâmetro.
+ * O AgendaViewModel fica fora do NavHost para sobreviver à navegação entre as telas.
+ */
 @Composable
-fun AppContent(isLargo: Boolean) {
+fun AppContent(atendimentos: AtendimentosRepository, feriados: FeriadosRepository, isLargo: Boolean) {
     val navController = rememberNavController()
-    var agenda by remember { mutableStateOf(agendaInicial) }
-    var diaTexto by rememberSaveable { mutableStateOf(diaInicial.toString()) }
-    var selecionado by rememberSaveable { mutableStateOf<Long?>(null) }
-    val dia = Data.parse(diaTexto) ?: diaInicial
+    val agendaVm = viewModel { AgendaViewModel(atendimentos, feriados, diaInicial) }
+    val agenda by agendaVm.estado.collectAsStateWithLifecycle()
 
     NavHost(navController, startDestination = Home) {
         composable<Home> {
             if (isLargo) {
                 AgendaDetalheScreen(
-                    agenda = agenda,
-                    dia = dia,
-                    selecionado = selecionado,
-                    onDiaChange = { diaTexto = it.toString() },
-                    onAbrir = { selecionado = it },
+                    estado = agenda,
+                    onDiaChange = agendaVm::mudarDia,
+                    onAbrir = agendaVm::selecionar,
                     onMarcar = { navController.navigate(Marcar) },
+                    onTentarDeNovo = agendaVm::tentarDeNovo,
                 )
             } else {
                 AgendaScreen(
-                    dia = dia,
-                    atendimentos = agenda.doDia(dia),
-                    onDiaChange = { diaTexto = it.toString() },
+                    estado = agenda,
+                    onDiaChange = agendaVm::mudarDia,
                     onAbrir = { navController.navigate(Detalhe(it)) },
                     onMarcar = { navController.navigate(Marcar) },
+                    onTentarDeNovo = agendaVm::tentarDeNovo,
                 )
             }
         }
 
         composable<Detalhe>(deepLinks = listOf(navDeepLink<Detalhe>(basePath = "agendafacil://atendimento"))) {
             val id = it.toRoute<Detalhe>().id
-            DetalheScreen(agenda.buscar(id), onBack = { navController.popBackStack() })
+            val todos = agenda.agenda
+            if (todos == null) {
+                Carregando("Carregando o atendimento")
+            } else {
+                DetalheScreen(todos.buscar(id), onBack = { navController.popBackStack() })
+            }
         }
 
         composable<Marcar> {
-            var form by remember { mutableStateOf(FormMarcar(data = diaTexto)) }
-            var erro by remember { mutableStateOf<String?>(null) }
+            val dia = agenda.dia
+            val marcarVm = viewModel { MarcarViewModel(atendimentos, dia) }
+            val marcar by marcarVm.estado.collectAsStateWithLifecycle()
+            LaunchedEffect(marcar.salvoEm) {
+                marcar.salvoEm?.let { salvo ->
+                    agendaVm.mudarDia(salvo)
+                    navController.popBackStack()
+                }
+            }
             MarcarScreen(
-                form = form,
-                onChange = {
-                    form = it
-                    erro = null
-                },
-                erro = erro,
-                onSave = {
-                    try {
-                        agenda = salvar(agenda, form)
-                        diaTexto = form.data.trim()
-                        navController.popBackStack()
-                    } catch (e: HorarioOcupadoException) {
-                        erro = e.message
-                    }
-                },
+                estado = marcar,
+                onChange = marcarVm::alterar,
+                onSave = marcarVm::salvar,
                 onBack = { navController.popBackStack() },
             )
         }

@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.model
+package br.ufrn.agendafacil.domain
 
 data class Data(val ano: Int, val mes: Int, val dia: Int) {
 

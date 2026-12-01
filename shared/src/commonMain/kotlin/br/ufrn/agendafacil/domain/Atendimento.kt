@@ -1,4 +1,4 @@
-package br.ufrn.agendafacil.model
+package br.ufrn.agendafacil.domain
 
 data class Atendimento(
     val id: Long,
